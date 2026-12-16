@@ -90,6 +90,12 @@ Après approbation, le même digest a été déployé et le test de fumée a ré
 
 ![Résumé du déploiement production](captures/etape7-resume-production.png)
 
+### Release v1.1.0
+
+Le tag `v1.1.0` a relancé le CD. Après approbation de la production, le job `release` a créé la release GitHub du même nom.
+
+C'est un incrément mineur. La `1.0.0` est la première version livrable. La `1.1.0` ajoute le champ `priorite` (`basse`, `normale`, `haute`), déjà présent depuis le jour 1. Un client qui n'envoie pas ce champ reçoit `normale` : l'ancien comportement reste valide. Ce n'est ni un correctif (`1.0.1`) ni un changement majeur (`2.0.0`).
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
