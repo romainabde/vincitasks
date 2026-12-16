@@ -54,6 +54,20 @@ Le premier fichier de workflow a été fusionné sans indentation : GitHub a ref
 
 ## Jour 2 – Build, versionnement et déploiement continu
 
+### Test local et taille de l'image
+
+Image `vincitasks:local` construite avec `--build-arg APP_VERSION=0.0.1-local` sur `python:3.12-slim`.
+
+- `curl http://localhost:8000/health` → `{"status":"ok","version":"0.0.1-local"}`
+- `docker exec vt id` → `uid=10001(app) gid=10001(app)`
+
+| Variante | Base | Taille |
+| --- | --- | --- |
+| livrée | `python:3.12-slim` | 197 MB |
+| comparaison | `python:3.12` | 1,64 GB |
+
+L'image complète est environ huit fois plus lourde : elle embarque compilateurs et paquets Debian inutiles à l'exécution. L'image livrée reste sur `slim`.
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
