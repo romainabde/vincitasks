@@ -76,6 +76,20 @@ Digest de l'image `1.0.0` : `sha256:COLLE_ICI`.
 
 Un tag est un nom qu'on peut redéplacer vers une autre image. Le digest identifie le contenu exact de cette image et ne change pas si le tag `1.0.0` est réattribué.
 
+### Déploiement recette puis production
+
+La fusion sur `main` (commit `96d01ab`) a lancé le workflow CD. Le job Image a publié `ghcr.io/romainabde/vincitasks@sha256:d1814aa159fdab8ed132da8bcbacad6f3280754b05c20c1261f496630b153b88`. La version écrite dans l'image est `sha-96d01ab` : ce run part d'un push sur `main`, sans tag `v*.*.*`, donc `metadata-action` retient le tag de commit.
+
+La recette a enchaîné toute seule (12 s) et son test de fumée a vérifié cette version. La production est restée en attente : l'environnement exige une revue de `romainabde`.
+
+![Image et recette vertes, production en attente](captures/etape7-attente-approbation.png)
+
+![Revue demandée pour l'environnement production](captures/etape7-revue-production.png)
+
+Après approbation, le même digest a été déployé et le test de fumée a réussi. Le résumé du job indique l'image, la version `sha-96d01ab`, le commit `96d01ab6daca1c8ee4568f6d1a0bd8ac4373d969` et l'auteur `romainabde`.
+
+![Résumé du déploiement production](captures/etape7-resume-production.png)
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
