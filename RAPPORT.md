@@ -35,6 +35,12 @@ Premier passage, sans cache pip (étape 8) :
 
 Après activation du cache (étape 11) : à compléter. Il restera à comparer le premier passage avec cache et le second.
 
+### Délai entre le push et l'échec du test
+
+J'ai poussé un commit qui faisait attendre `"ko"` à `test_health` alors que l'API répond `"ok"`. GitHub a reçu le push à 11 h 08 min 31 s et le job s'est terminé en échec à 11 h 08 min 44 s. Il s'est donc écoulé **13 secondes**. Le log indique `AssertionError: assert 'ok' == 'ko'` dans `tests/test_tasks.py`, ligne 4. Les 7 autres tests sont restés verts. L'exécution affichée du job était d'environ 9 s.
+
+Cette durée est le temps pendant lequel l'équipe sait qu'un commit est mauvais avant de le fusionner. À 13 secondes, la correction se fait tout de suite, pendant que l'auteur a encore le changement en tête. Sans pipeline, le même défaut n'est vu qu'en production, comme les deux incidents cités dans le sujet. Plus ce délai est court, moins un changement cassé a de chances d'être fusionné.
+
 ### Difficultés rencontrées
 
 À compléter en fin de journée.
