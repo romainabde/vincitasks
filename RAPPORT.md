@@ -28,7 +28,12 @@ Un commit `test: push direct interdit` sur `main` a été refusé par GitHub (`G
 
 ### Durée du pipeline avant / après cache
 
-À compléter après les étapes 8 et 11.
+Premier passage, sans cache pip (étape 8) :
+
+- job complet : 9 s
+- étape `pip install` : 3 s
+
+Après activation du cache (étape 11) : à compléter. Il restera à comparer le premier passage avec cache et le second.
 
 ### Difficultés rencontrées
 
