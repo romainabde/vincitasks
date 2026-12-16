@@ -68,6 +68,14 @@ Image `vincitasks:local` construite avec `--build-arg APP_VERSION=0.0.1-local` s
 
 L'image complète est environ huit fois plus lourde : elle embarque compilateurs et paquets Debian inutiles à l'exécution. L'image livrée reste sur `slim`.
 
+### Image 1.0.0 publiée
+
+Le tag Git `v1.0.0` a lancé le workflow CD. Le paquet GHCR `ghcr.io/romainabde/vincitasks` est public et porte les tags `1.0.0` et `sha-1755104`.
+
+Digest de l'image `1.0.0` : `sha256:COLLE_ICI`.
+
+Un tag est un nom qu'on peut redéplacer vers une autre image. Le digest identifie le contenu exact de cette image et ne change pas si le tag `1.0.0` est réattribué.
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
