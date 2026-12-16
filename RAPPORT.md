@@ -28,12 +28,13 @@ Un commit `test: push direct interdit` sur `main` a été refusé par GitHub (`G
 
 ### Durée du pipeline avant / après cache
 
-Premier passage, sans cache pip (étape 8) :
+Étape `pip install` du job **Tests (Python 3.12)** :
 
-- job complet : 9 s
-- étape `pip install` : 3 s
+- sans cache (étape 8) : **3 s**
+- premier passage avec cache : **1 s**
+- second passage avec cache (re-run) : **3 s**
 
-Après activation du cache (étape 11) : à compléter. Il restera à comparer le premier passage avec cache et le second.
+Sur Python 3.11, la même étape passe de 4 s à 2 s. Le job entier, lui, reste du même ordre : environ 27 s puis 29 s au re-run (lint 10 s, tests 8 à 11 s). `requirements-dev.txt` ne contient que pytest et ruff. Restaurer le cache prend autant de temps que de retélécharger ces paquets, donc le total du pipeline ne baisse pas. Le cache serait utile si l'installation durait bien plus longtemps.
 
 ### Délai entre le push et l'échec du test
 
