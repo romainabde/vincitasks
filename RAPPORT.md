@@ -28,12 +28,13 @@ Un commit `test: push direct interdit` sur `main` a été refusé par GitHub (`G
 
 ### Durée du pipeline avant / après cache
 
-Premier passage, sans cache pip (étape 8) :
+Étape `pip install` du job **Tests (Python 3.12)** :
 
-- job complet : 9 s
-- étape `pip install` : 3 s
+- sans cache (étape 8) : **3 s**
+- premier passage avec cache : **1 s**
+- second passage avec cache (re-run) : **3 s**
 
-Après activation du cache (étape 11) : à compléter. Il restera à comparer le premier passage avec cache et le second.
+Sur Python 3.11, la même étape passe de 4 s à 2 s. Le job entier reste du même ordre : environ 27 s puis 29 s au re-run (lint 10 s, tests 8 à 11 s). `requirements-dev.txt` ne contient que pytest et ruff. Restaurer le cache prend autant de temps que de retélécharger ces paquets, donc le total du pipeline ne baisse pas. Le cache serait utile si l'installation durait bien plus longtemps.
 
 ### Délai entre le push et l'échec du test
 
@@ -41,9 +42,15 @@ J'ai poussé un commit qui faisait attendre `"ko"` à `test_health` alors que l'
 
 Cette durée est le temps pendant lequel l'équipe sait qu'un commit est mauvais avant de le fusionner. À 13 secondes, la correction se fait tout de suite, pendant que l'auteur a encore le changement en tête. Sans pipeline, le même défaut n'est vu qu'en production, comme les deux incidents cités dans le sujet. Plus ce délai est court, moins un changement cassé a de chances d'être fusionné.
 
+### Checks obligatoires
+
+La ruleset de `main` exige maintenant que ces checks passent avant toute fusion : `Lint (ruff)`, `Tests (Python 3.11)`, `Tests (Python 3.12)`. Elle exige aussi que la branche de la PR contienne les derniers commits de `main`.
+
+Preuve : la PR [#7](https://github.com/romainabde/vincitasks/pull/7) casse `test_health` (`"ko"` au lieu de `"ok"`). Le lint est vert, `Tests (Python 3.11)` est en échec, `Tests (Python 3.12)` est annulé parce que la matrice s'arrête au premier échec. Le bouton Merge reste grisé. Cette PR ne doit pas être fusionnée : elle sert de preuve.
+
 ### Difficultés rencontrées
 
-À compléter en fin de journée.
+Le premier fichier de workflow a été fusionné sans indentation : GitHub a refusé de le lancer. À ce moment les checks n'étaient pas encore obligatoires, donc le merge est passé quand même. Le cache pip n'a pas raccourci le pipeline, les dépendances sont trop peu nombreuses pour que le gain dépasse le temps de restauration du cache.
 
 ## Jour 2 – Build, versionnement et déploiement continu
 
