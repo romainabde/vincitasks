@@ -96,6 +96,15 @@ Le tag `v1.1.0` a relancé le CD. Après approbation de la production, le job `r
 
 C'est un incrément mineur. La `1.0.0` est la première version livrable. La `1.1.0` ajoute le champ `priorite` (`basse`, `normale`, `haute`), déjà présent depuis le jour 1. Un client qui n'envoie pas ce champ reçoit `normale` : l'ancien comportement reste valide. Ce n'est ni un correctif (`1.0.1`) ni un changement majeur (`2.0.0`).
 
+### Retour arrière vers 1.0.0
+
+La 1.1.0 est déclarée défectueuse à 16 h 07 min 15 s. Le workflow Rollback production, lancé depuis `main` avec la version `1.0.0`, a attendu l'approbation de l'environnement production. Le test de fumée est vert à 16 h 09 min 31 s. Le temps de restauration mesuré est de **2 min 16 s**. Une partie de ce délai vient de la recherche des boutons, pas seulement de l'exécution du job.
+
+Deux façons de le réduire :
+
+- Écrire la procédure à l'avance : lien direct vers Rollback production et version `1.0.0` déjà notée. La recherche dans l'interface disparaît.
+- Prévenir tout de suite la personne qui approuve, et réutiliser une image déjà tirée au lieu de la retélécharger sur une machine vierge. L'attente humaine et le `docker pull` sont les deux plus longues étapes.
+
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
