@@ -144,7 +144,7 @@ Réécrire l'historique retire la chaîne des commits et fait taire gitleaks sur
 
 ### gitleaks en CI
 
-Le job Secrets échoue encore après le retrait des valeurs de `app/config.py`. `fetch-depth: 0` fait relire tout l'historique, et `STORAGE_SECRET_ACCESS_KEY` est toujours dans le commit `a714413`. L'empreinte de ce secret révoqué est ignorée dans `.gitleaksignore`.
+Le secret historique de `app/config.py` est ignoré grâce à `.gitleaksignore`. Le job échoue quand même : gitleaks lit l'identifiant AWS cité plus haut dans ce rapport (`RAPPORT.md:127`, règle `aws-access-token`).
 
 ### Pre-commit
 
@@ -152,10 +152,24 @@ Le hook gitleaks, installé avec `pre-commit`, refuse un commit qui ajoute `jeto
 
 ![Refus du commit par gitleaks](captures/jour3-etape4-refus-gitleaks.png)
 
-### Premier passage du workflow Security
+### Contrôles obligatoires et alertes
 
-Sur la pull request, le workflow Security échoue sur les quatre jobs bloquants : Secrets (gitleaks, 12 s), Bandit (9 s), SCA (2 s) et Image (4 s). Le lint et les tests restent verts. Le bouton Merge est grisé, ici à cause d'une conversation de revue encore ouverte. Les checks Security ne sont pas encore marqués obligatoires.
+La ruleset de `main` exige maintenant `Secrets (gitleaks)`, `Bandit`, `SCA` et `Image`, en plus du lint et des tests. Sur la [PR #15](https://github.com/romainabde/vincitasks/pull/15), ces quatre jobs échouent. SAST (Semgrep) reste vert : il est non bloquant.
 
 ![Échec des jobs Security](captures/jour3-etape8-checks-echecs.png)
+
+| Outil | Règle ou identifiant | Fichier | Sévérité |
+| --- | --- | --- | --- |
+| Bandit | B104, écoute sur toutes les interfaces | `wsgi.py:6` | moyenne |
+| Bandit | B608, SQL concaténé | `app/routes.py:69` | moyenne |
+| Bandit | B506, `yaml.load` | `app/routes.py:77` | moyenne |
+| gitleaks | `aws-access-token` | `RAPPORT.md:127` | secret |
+| pip-audit | `PYSEC-2026-2151`, Flask 3.0.3 | `requirements.txt` | correctif en 3.1.3 |
+| pip-audit | `PYSEC-2026-1860`, `2045`, `3417`, `2046`, `2044`, `2320`, `4312`, Werkzeug 3.0.3 | `requirements.txt` | correctifs de 3.0.6 à 3.1.9 |
+| pip-audit | `PYSEC-2026-1475`, `1472`, `1471`, Jinja2 3.1.4 | `requirements.txt` | correctifs en 3.1.5 et 3.1.6 |
+| pip-audit | `PYSEC-2026-1873`, `1872`, `2275`, requests 2.31.0 | `requirements.txt` | correctifs de 2.32.0 à 2.33.0 |
+| Trivy (image) | `CVE-2026-136270` glibc, `CVE-2026-107494` et `CVE-2026-124709` OpenSSL, `CVE-2026-124851` zstd, `CVE-2026-150246` shadow | image Debian | haute, 11 occurrences, toutes corrigées |
+
+L'onglet Code scanning de la PR compte 24 alertes Semgrep. Les trois failles applicatives recoupent Bandit. Le reste vise les workflows : tags d'actions non épinglés, cooldown Dependabot absent, et `inputs.version` interpolé dans `run` (`rollback.yml:50`).
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
