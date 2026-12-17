@@ -1,6 +1,6 @@
-# Exception fictive. Aucune CVE n'est ignorée : les alertes de l'image ont un correctif.
+# Exception fictive. Aucune CVE n'est ignorée : les alertes de l'image ont un correctif
 # Identifiant : CVE-2026-0000
-# Justification : démonstration du format exigé par la règle R8, sans dérogation réelle.
+# Justification : démonstration du format exigé par la règle R8
 # Validé par : RSSI
 # Expiration : 2027-01-16 (30 jours à partir du 2026-12-17)
 # CVE-2026-0000 exp:2027-01-16

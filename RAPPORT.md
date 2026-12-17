@@ -186,4 +186,19 @@ Après correction, les trois tests passent. La recherche est paramétrée, l'imp
 
 `.trivyignore` contient une exception fictive, entièrement commentée : identifiant `CVE-2026-0000`, justification, validation par le RSSI, expiration le 2027-01-16. Les CVE hautes de l'image ont un correctif, donc aucune n'est ignorée.
 
+### Matrice de conformité PSSI
+
+| Règle | Contrôle automatisé | Où dans le pipeline | Preuve produite | Limite ou risque résiduel |
+| --- | --- | --- | --- | --- |
+| R1 | gitleaks sur tout l'historique, et le hook pre-commit | Job `Secrets (gitleaks)` à chaque PR et push sur `main` ; hook local | Échec du job ou du commit ; `.gitleaksignore` pour les secrets déjà révoqués | Une phrase peu entropique passe. La révocation sous 24 h reste manuelle. L'historique garde la valeur. |
+| R2 | Pull request obligatoire. L'environnement `production` exige une approbation | Ruleset `main` ; jobs `deploy-production` et `rollback` | Historique de la PR et de la revue d'environnement | 0 approbation : l'auteur peut fusionner et approuver sa propre mise en production. La personne distincte n'est pas imposée. |
+| R3 | `pip-audit` et Trivy, seuils HIGH et CRITICAL, `ignore-unfixed: true` | Jobs `SCA` et `Image`, checks obligatoires | Échec du check ; `requirements.txt` à jour | Une CVE haute sans correctif ne bloque pas. Le job CD republie une image sans nouveau scan. |
+| R4 | Bandit, sévérité moyenne ou plus, bloquant. Semgrep en rapport | Jobs `Bandit` et `SAST (Semgrep)` | Journal Bandit ; onglet Code scanning | Semgrep ne bloque pas (`continue-on-error`). Bandit ne lit que `app` et `wsgi.py`. |
+| R5 | Image `python:3.12-slim`, utilisateur `10001`, scan Trivy de l'image | `Dockerfile` ; job `Image` avant fusion | Échec du check si une CVE haute corrigée est présente | Le scan n'est pas refait dans le job qui pousse vers GHCR. `slim` n'est pas une image minimale type distroless. |
+| R6 | SBOM CycloneDX de l'image | Job `Image`, après le scan, même si le scan échoue | Artefact `sbom`, conservé 90 jours | L'artefact disparaît au bout de 90 jours. Il n'est pas attaché au tag publié. |
+| R7 | `permissions: {}` puis droits par job. `persist-credentials: false`. `SECRET_KEY` dans l'environnement `production` | Tous les workflows ; `scripts/deploy.sh` | Journaux des jobs ; secret absent du code | Plusieurs actions restent sur un tag mutable. Le coffre est celui de GitHub, pas un coffre externe. |
+| R8 | non couverte | — | `.trivyignore` montre le format (identifiant, justification, RSSI, 30 jours) mais la ligne est commentée | Proposition : faire échouer le job si une entrée active n'a pas de `exp:` ou si cette date dépasse 30 jours. |
+| R9 | non couverte | — | Aucune. Le DAST est prévu au jour 4 | Proposition : lancer OWASP ZAP sur la recette et bloquer la production tant que ce job n'est pas vert. |
+| R10 | Rétention 90 jours de l'artefact SBOM. Journaux GitHub Actions conservés 90 jours par défaut | Job `Image` (`retention-days: 90`) ; réglage du dépôt | Artefact et journaux de la PR | Seul le SBOM fixe la durée dans le workflow. Un réglage du dépôt plus court effacerait les autres preuves. |
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
