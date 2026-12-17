@@ -178,4 +178,8 @@ Branche `fix/securite`. Les tests de `tests/test_security.py` ont d'abord échou
 
 Après correction, les trois tests passent. La recherche est paramétrée, l'import passe par `yaml.safe_load` et refuse le document, le serveur de développement écoute sur `127.0.0.1` avec `debug=False`. Le test de fumée du rollback reçoit la version par `env`, plus par interpolation dans `run`. L'identifiant qui faisait échouer gitleaks a été retiré de ce texte ; l'occurrence déjà poussée est listée dans `.gitleaksignore`.
 
+### Dépendances
+
+`requirements.txt` passe aux dernières versions sans alerte `pip-audit` : Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6, requests 2.34.2, PyYAML 6.0.5, gunicorn 27.0.1. Les 11 tests passent et `pip-audit -r requirements.txt` ne remonte plus rien.
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
