@@ -152,4 +152,10 @@ Le hook gitleaks, installé avec `pre-commit`, refuse un commit qui ajoute `jeto
 
 ![Refus du commit par gitleaks](captures/jour3-etape4-refus-gitleaks.png)
 
+### Premier passage du workflow Security
+
+Sur la pull request, le workflow Security échoue sur les quatre jobs bloquants : Secrets (gitleaks, 12 s), Bandit (9 s), SCA (2 s) et Image (4 s). Le lint et les tests restent verts. Le bouton Merge est grisé, ici à cause d'une conversation de revue encore ouverte. Les checks Security ne sont pas encore marqués obligatoires.
+
+![Échec des jobs Security](captures/jour3-etape8-checks-echecs.png)
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
