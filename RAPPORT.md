@@ -107,4 +107,49 @@ Deux façons de le réduire :
 
 ## Jour 3 – Sécurité dans le pipeline (secrets, SAST, SCA)
 
+### Inventaire des secrets
+
+`gitleaks git -v` a parcouru 25 commits et n'a signalé qu'une fuite.
+
+| Fichier et ligne | Règle gitleaks | Vrai secret ou faux positif ? | Justification |
+| --- | --- | --- | --- |
+| `app/config.py:10` | `generic-api-key` | Vrai secret | La valeur est affectée à `STORAGE_SECRET_ACCESS_KEY`. Ce n'est ni un exemple de documentation ni un jeu de tests. Elle est dans l'historique depuis le commit `a714413`. Empreinte : `a714413bf5dc492684172da76cc29f7672999442:app/config.py:generic-api-key:10`. |
+
+`python -m bandit -r app wsgi.py` signale cinq alertes, dont deux B105 (sévérité basse) :
+
+| Fichier et ligne | Règle | Valeur |
+| --- | --- | --- |
+| `app/config.py:8` | B105 | `SECRET_KEY = "vinci-super-secret-key-2026"` |
+| `app/config.py:10` | B105 | `STORAGE_SECRET_ACCESS_KEY` |
+
+Les deux outils ne trouvent pas les mêmes choses. Le seul point commun est `app/config.py:10`.
+
+gitleaks lit l'historique Git et ne garde une chaîne que si elle ressemble à un jeton connu ou si son entropie est assez haute. `vinci-super-secret-key-2026` est une phrase lisible, donc il l'ignore. `AKIAZ7VINCITASKS0001` ne colle pas au motif d'une clé AWS, donc il l'ignore aussi.
+
+Bandit lit le code actuel, pas l'historique. B105 se déclenche quand une chaîne est affectée à une variable dont le nom contient `secret`, `password` ou `token`. D'où l'alerte sur `SECRET_KEY`. `STORAGE_ACCESS_KEY_ID` ne contient aucun de ces mots : Bandit ne la signale pas non plus.
+
+Bandit voit en plus trois failles qui ne sont pas des secrets, invisibles pour gitleaks : B104 sur `wsgi.py:6`, B608 sur `app/routes.py:69` et B506 sur `app/routes.py:77` .
+
+### Procédure de remédiation
+
+Si ces trois valeurs étaient de vrais secrets, l'ordre serait celui-ci.
+
+1. **Révoquer d'abord**. Désactiver `STORAGE_ACCESS_KEY_ID` chez le fournisseur de stockage et faire tourner `STORAGE_SECRET_ACCESS_KEY` et `SECRET_KEY`.
+2. **Prévenir.** Le RSSI, le propriétaire du compte de stockage, l'auteur du commit et toute personne qui a cloné le dépôt.
+3. **Vérifier l'usage.** Dans les logs du fournisseur , chercher depuis le 16 décembre 2026, date du commit `a714413`, toute requête faite avec cet identifiant : adresse IP inconnue, région inhabituelle, création de ressources. Pour `SECRET_KEY`, contrôler les sessions de l'application si cette clé a servi en production.
+4. **Remplacer dans le code.** Lire les nouvelles valeurs depuis les secret d'environnement GitHub, pas depuis `app/config.py`.
+5. **Décider de l'historique ensuite seulement.**
+
+Réécrire l'historique retire la chaîne des commits et fait taire gitleaks sur un clone neuf. Ici ce serait un mauvais choix. `main` interdit le force push, les tags `v1.0.0` et `v1.1.0` et les images déjà publiées pointent vers ces commits, et chaque clone local garderait l'ancienne copie.
+
+### gitleaks en CI
+
+Le job Secrets échoue encore après le retrait des valeurs de `app/config.py`. `fetch-depth: 0` fait relire tout l'historique, et `STORAGE_SECRET_ACCESS_KEY` est toujours dans le commit `a714413`. L'empreinte de ce secret révoqué est ignorée dans `.gitleaksignore`.
+
+### Pre-commit
+
+Le hook gitleaks, installé avec `pre-commit`, refuse un commit qui ajoute `jeton.txt` contenant un faux jeton `ghp_`. Règle `github-pat`, entropie 5,22. Le commit n'est pas créé.
+
+![Refus du commit par gitleaks](captures/jour3-etape4-refus-gitleaks.png)
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
