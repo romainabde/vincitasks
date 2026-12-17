@@ -47,4 +47,6 @@ jobs:
         run: bash scripts/deploy.sh production "${{ steps.image.outputs.name }}"
 
       - name: Test de fumée
-        run: bash scripts/smoke-test.sh "${{ inputs.version }}"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/smoke-test.sh "$VERSION"

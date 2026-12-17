@@ -124,7 +124,7 @@ Deux façons de le réduire :
 
 Les deux outils ne trouvent pas les mêmes choses. Le seul point commun est `app/config.py:10`.
 
-gitleaks lit l'historique Git et ne garde une chaîne que si elle ressemble à un jeton connu ou si son entropie est assez haute. `vinci-super-secret-key-2026` est une phrase lisible, donc il l'ignore. `AKIAZ7VINCITASKS0001` ne colle pas au motif d'une clé AWS, donc il l'ignore aussi.
+gitleaks lit l'historique Git et ne garde une chaîne que si elle ressemble à un jeton connu ou si son entropie est assez haute. `vinci-super-secret-key-2026` est une phrase lisible, donc il l'ignore. L'identifiant d'accès au stockage, lui, a été reconnu plus tard dans ce rapport par la règle `aws-access-token`. Cette citation a été retirée du texte.
 
 Bandit lit le code actuel, pas l'historique. B105 se déclenche quand une chaîne est affectée à une variable dont le nom contient `secret`, `password` ou `token`. D'où l'alerte sur `SECRET_KEY`. `STORAGE_ACCESS_KEY_ID` ne contient aucun de ces mots : Bandit ne la signale pas non plus.
 
@@ -171,5 +171,11 @@ La ruleset de `main` exige maintenant `Secrets (gitleaks)`, `Bandit`, `SCA` et `
 | Trivy (image) | `CVE-2026-136270` glibc, `CVE-2026-107494` et `CVE-2026-124709` OpenSSL, `CVE-2026-124851` zstd, `CVE-2026-150246` shadow | image Debian       | haute, 11 occurrences, toutes corrigées |
 
 L'onglet Code scanning de la PR compte 24 alertes Semgrep. Les trois failles applicatives recoupent Bandit. Le reste vise les workflows : tags d'actions non épinglés, cooldown Dependabot absent, et `inputs.version` interpolé dans `run` (`rollback.yml:50`).
+
+### Corrections
+
+Branche `fix/securite`. Les tests de `tests/test_security.py` ont d'abord échoué sur l'ancien code : la recherche `' OR '1'='1` renvoyait la tâche légitime, l'import `!!python/object/apply:os.system` levait une `TypeError` au lieu d'un 400, et `wsgi.py` contenait `debug=True` et `0.0.0.0`.
+
+Après correction, les trois tests passent. La recherche est paramétrée, l'import passe par `yaml.safe_load` et refuse le document, le serveur de développement écoute sur `127.0.0.1` avec `debug=False`. Le test de fumée du rollback reçoit la version par `env`, plus par interpolation dans `run`. L'identifiant qui faisait échouer gitleaks a été retiré de ce texte ; l'occurrence déjà poussée est listée dans `.gitleaksignore`.
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
