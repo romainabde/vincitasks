@@ -184,7 +184,7 @@ Après correction, les trois tests passent. La recherche est paramétrée, l'imp
 
 ### Exception Trivy
 
-`.trivyignore` contient une exception fictive, entièrement commentée : identifiant `CVE-2026-0000`, justification, validation par le RSSI, expiration le 2027-01-16. Les CVE hautes de l'image ont un correctif, donc aucune n'est ignorée.
+`.trivyignore` contient une exception fictive, entièrement commentée : identifiant `CVE-2026-0000`, justification, validation par le RSSI, expiration le 2027-01-16. Les CVE hautes de l'image ont un correctif, donc aucune n'est ignorée. Le `Dockerfile` lance `apt-get upgrade` au build pour installer ces correctifs Debian (glibc, OpenSSL, zstd, shadow), absents de `python:3.12-slim`.
 
 ### Matrice de conformité PSSI
 
