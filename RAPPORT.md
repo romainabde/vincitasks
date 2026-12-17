@@ -182,4 +182,8 @@ Après correction, les trois tests passent. La recherche est paramétrée, l'imp
 
 `requirements.txt` passe aux dernières versions sans alerte `pip-audit` : Flask 3.1.3, Werkzeug 3.1.9, Jinja2 3.1.6, requests 2.34.2, PyYAML 6.0.5, gunicorn 27.0.1. Les 11 tests passent et `pip-audit -r requirements.txt` ne remonte plus rien.
 
+### Exception Trivy
+
+`.trivyignore` contient une exception fictive, entièrement commentée : identifiant `CVE-2026-0000`, justification, validation par le RSSI, expiration le 2027-01-16. Les CVE hautes de l'image ont un correctif, donc aucune n'est ignorée.
+
 ## Jour 4 – DAST, non-régression, performance du pipeline
