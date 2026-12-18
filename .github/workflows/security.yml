@@ -39,7 +39,7 @@ jobs:
           persist-credentials: false
       - name: Semgrep
         run: docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep scan --config p/python --config p/owasp-top-ten --sarif --output /src/semgrep.sarif
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: semgrep.sarif
 
