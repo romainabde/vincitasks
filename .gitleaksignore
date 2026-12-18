@@ -1,0 +1,4 @@
+# Secret révoqué le 2026-12-17 : STORAGE_SECRET_ACCESS_KEY
+a714413bf5dc492684172da76cc29f7672999442:app/config.py:generic-api-key:10
+# Identifiant cité dans le rapport, retiré du texte le 2026-12-17
+38a0c3d7fead55ad1c7392cbd4eb477ac83d2b55:RAPPORT.md:aws-access-token:127

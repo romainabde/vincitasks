@@ -19,7 +19,11 @@ WORKDIR /app
 
 COPY . .
 
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app && chown -R 10001:10001 /app
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
+    && chown -R 10001:10001 /app
 USER 10001
 
 EXPOSE 8000

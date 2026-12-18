@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
+    
+permissions: {}
 
 jobs:
   image:
@@ -12,11 +14,14 @@ jobs:
     permissions:
       contents: read
       packages: write
+      actions: write
     outputs:
       version: ${{ steps.meta.outputs.version }}
       image: ghcr.io/${{ steps.repo.outputs.name }}@${{ steps.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - id: repo
         run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
@@ -58,7 +63,9 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: docker/login-action@v3
         with:
@@ -81,7 +88,9 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - uses: docker/login-action@v3
         with:
@@ -90,6 +99,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Déployer
+        env:
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: bash scripts/deploy.sh production "${{ needs.image.outputs.image }}"
 
       - name: Test de fumée
@@ -113,7 +124,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Créer la release
         run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
